@@ -24,7 +24,7 @@ The indexer runs the project checker and inspects each public theorem and lemma
 in the Lean environment. It records a declaration only if its own transitive
 axioms are within the project's usual allowance. This also checks helpers that
 the submission's final theorem never used. The elaborated type includes the
-hypotheses. Each record carries a link to the proof at the indexed Git revision
+hypotheses. Each record links to the last commit that changed the indexed source
 and a list of directly referenced, named public theorems from the type and
 proof term. Private intermediates can hide indirect dependencies.
 

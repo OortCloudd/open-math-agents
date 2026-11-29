@@ -32,6 +32,8 @@ def index(db, files):
         blob = git("rev-parse", f"{revision}:{source}")
         if blob != git("hash-object", "--", source):
             raise ValueError(f"{source} differs from the committed source")
+        # Link to the source change, even when this tool is run from a local feature branch.
+        source_revision = git("log", "-1", "--format=%H", revision, "--", source)
         with tempfile.TemporaryDirectory() as directory:
             verdict = Path(directory) / "verdict.json"
             report = Path(directory) / "declarations.json"
@@ -48,7 +50,7 @@ def index(db, files):
             db.executemany(
                 "INSERT INTO lemmas(name, statement, source, revision, line, axioms, dependencies) "
                 "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                [(r["name"], r["statement"], source, revision, r["line"],
+                [(r["name"], r["statement"], source, source_revision, r["line"],
                   json.dumps(r["axioms"]), json.dumps(r["directTheorems"])) for r in rows],
             )
         print(f"{source}: indexed {len(rows)} declarations", file=sys.stderr)
